@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: kodaticket
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      pool-name: KodaTicketPool
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      connection-timeout: ${DB_CONNECTION_TIMEOUT:3000}
+      idle-timeout: 600000
+      max-lifetime: 1800000
+    jpa:
+      hibernate:
+        ddl-auto: validate
+      open-in-view: false
+      show-sql: false
+
+    flyway:
+      enabled: true
+      locations: classpath:db/migration
+      validate-on-migrate: true
+      clean-disabled: true
+
+    sql:
+      init:
+        mode: never
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: "${kodaticket.storage.max-file-size-bytes}B"
+      max-request-size: ${STORAGE_MAX_REQUEST_SIZE:6MB}
+      file-size-threshold: 0B
+  mvc:
+    problemdetails:
+      enabled: true
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  port: 9099
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+    jackson:
+      isolated-json-mapper: false
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    "[com.koda.kodaticket]": INFO
+
+  pattern:
+    level: "%5p [CorrelationId=%X{CorrelationId:-none}]"
+
+kodaticket:
+  ticket:
+    min-price: 1000
+    max-page-size: 100
+
+  structured:
+    format:
+      console: logstash
+  export:
+    enabled: false
+
+  cors:
+    allowed-origins: []
+  storage:
+    root-directory: ${STORAGE_ROOT:./storage/tickets}
+    max-file-size-bytes: ${STORAGE_MAX_FILE_SIZE_BYTES:5242880}
+
+scalar:
+  enabled: false
